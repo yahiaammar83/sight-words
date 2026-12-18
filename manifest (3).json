@@ -1,0 +1,33 @@
+{
+  "name": "مغامرة الكلمات الشائعة - Sight Words",
+  "short_name": "الكلمات الشائعة",
+  "description": "تطبيق مستر يحيى أبوعمار لتعليم كلمات Sight Words (Dolch) للابتدائي: 315 كلمة بالنطق والمعنى العربي وتدريبات تفاعلية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#e0f2fe",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
