@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>مغامرة الكلمات الشائعة - Sight Words</title>
+<meta name="theme-color" content="#0284c7">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الكلمات الشائعة">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --bg-gradient: linear-gradient(135deg,#e0f2fe 0%,#f0fdf4 50%,#fef9c3 100%);
+  --primary:#0284c7; --primary-dark:#0369a1; --primary-light:#e0f2fe;
+  --secondary:#10b981; --secondary-dark:#059669;
+  --accent:#f59e0b; --accent-dark:#d97706;
+  --danger:#ef4444; --danger-dark:#b91c1c;
+  --card-bg:#ffffff; --text-main:#1e293b; --text-muted:#64748b;
+  --highlight-bg:#fef08a; --highlight-text:#b45309;
+  --radius-lg:20px; --radius-md:14px; --radius-sm:10px;
+  --shadow:0 10px 25px -5px rgba(2,132,199,.12),0 8px 10px -6px rgba(2,132,199,.08);
+  --shadow-hover:0 15px 30px -5px rgba(2,132,199,.2),0 10px 15px -5px rgba(2,132,199,.1);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI','Cairo','Tajawal',system-ui,-apple-system,sans-serif;
+  background:var(--bg-gradient);background-attachment:fixed;color:var(--text-main);
+  line-height:1.6;min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.hidden{display:none !important}
+.screen{display:none;flex:1}
+.screen.active{display:block}
+
+/* ===== الترويسة ===== */
+header.hero{background:linear-gradient(135deg,#0284c7 0%,#0369a1 60%,#0f766e 100%);
+  color:#fff;padding:1.5rem 1rem 2rem;text-align:center;
+  border-bottom-left-radius:28px;border-bottom-right-radius:28px;
+  box-shadow:0 6px 20px rgba(2,132,199,.25);position:relative}
+.teacher-badge{display:inline-block;background:rgba(255,255,255,.2);backdrop-filter:blur(4px);
+  border:1px solid rgba(255,255,255,.35);padding:.35rem 1rem;border-radius:50px;
+  font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:#fef08a}
+header.hero h1{font-size:clamp(1.5rem,5vw,2.2rem);font-weight:800;margin-bottom:.3rem;
+  text-shadow:0 2px 4px rgba(0,0,0,.2)}
+header.hero p.subtitle{font-size:.95rem;opacity:.95;max-width:600px;margin:0 auto}
+
+/* ===== شريط السرعة ===== */
+.global-controls{display:flex;justify-content:center;align-items:center;gap:.75rem;
+  margin:-1.2rem auto 1rem;position:relative;z-index:10;padding:0 1rem;flex-wrap:wrap}
+.speed-toggle{background:#fff;padding:.4rem .6rem;border-radius:50px;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:.4rem;border:2px solid #e0f2fe}
+.speed-toggle .lbl{font-size:.85rem;font-weight:700;color:#475569;padding:0 .4rem}
+.speed-btn{padding:.45rem .9rem;border-radius:50px;font-size:.85rem;font-weight:700;
+  color:var(--text-muted);transition:all .2s ease}
+.speed-btn.active{background:var(--primary);color:#fff;box-shadow:0 4px 10px rgba(2,132,199,.35)}
+
+/* ===== حاوية ===== */
+.wrap{max-width:860px;margin:0 auto;padding:0 1rem 1.5rem;width:100%}
+.banner{background:#fef3c7;border:2px solid #fbbf24;color:#92400e;border-radius:var(--radius-md);
+  padding:.8rem 1rem;font-size:.9rem;font-weight:600;margin:0 auto 1rem;max-width:860px}
+.banner .x{float:left;font-weight:800;padding:0 .4rem}
+
+/* ===== كروت المراحل ===== */
+.levels{display:grid;grid-template-columns:repeat(2,1fr);gap:.85rem;margin-bottom:1.2rem}
+.level-card{background:#fff;border-radius:var(--radius-lg);padding:1rem .8rem;text-align:center;
+  box-shadow:var(--shadow);border:2px solid transparent;transition:transform .15s ease,box-shadow .15s ease;
+  position:relative;overflow:hidden;min-height:132px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.15rem}
+.level-card:active{transform:scale(.97)}
+.level-card .emoji{font-size:1.9rem;line-height:1}
+.level-card .lv-ar{font-size:1.1rem;font-weight:800}
+.level-card .lv-en{font-size:.72rem;color:var(--text-muted);font-weight:700;letter-spacing:.3px}
+.level-card .lv-count{font-size:.78rem;font-weight:800;color:#fff;border-radius:50px;
+  padding:.1rem .6rem;margin-top:.2rem}
+.level-card .lv-prog{font-size:.72rem;font-weight:700;color:var(--text-muted);margin-top:.15rem}
+.level-card .bar{width:80%;height:7px;background:#e2e8f0;border-radius:50px;overflow:hidden;margin-top:.35rem}
+.level-card .bar > i{display:block;height:100%;background:var(--secondary);border-radius:50px;width:0}
+.howto{background:#fff;border-radius:var(--radius-lg);padding:1rem 1.1rem;box-shadow:var(--shadow);
+  font-size:.9rem;color:#334155;margin-bottom:1rem}
+.howto h2{font-size:1rem;margin-bottom:.5rem;color:var(--primary-dark)}
+.howto ol{padding-inline-start:1.2rem}
+.howto li{margin-bottom:.3rem}
+
+/* ===== الشريط العلوي ===== */
+.topbar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#0284c7,#0369a1);
+  color:#fff;padding:.6rem .7rem;display:flex;align-items:center;gap:.6rem;
+  border-bottom-left-radius:20px;border-bottom-right-radius:20px;
+  box-shadow:0 4px 14px rgba(2,132,199,.25)}
+.topbar .back{background:rgba(255,255,255,.2);border-radius:50px;padding:.45rem .85rem;
+  font-size:.85rem;font-weight:800;color:#fff;white-space:nowrap}
+.topbar .ttl{flex:1;text-align:center;font-weight:800;font-size:1rem;line-height:1.2}
+.topbar .ttl small{display:block;font-size:.72rem;font-weight:600;opacity:.85}
+.topbar .score{background:rgba(255,255,255,.2);border-radius:50px;padding:.35rem .7rem;
+  font-size:.78rem;font-weight:800;white-space:nowrap}
+
+/* ===== أوضاع التدريب ===== */
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:.65rem;margin:.9rem 0 1.1rem}
+.mode-btn{background:#fff;border-radius:var(--radius-md);padding:.8rem .5rem;text-align:center;
+  box-shadow:var(--shadow);border:2px solid #e0f2fe;font-weight:800;font-size:.9rem;
+  display:flex;flex-direction:column;align-items:center;gap:.15rem;color:var(--text-main)}
+.mode-btn:active{transform:scale(.97)}
+.mode-btn .ico{font-size:1.4rem}
+.mode-btn small{font-size:.7rem;font-weight:700;color:var(--text-muted)}
+.sec-title{font-size:.95rem;font-weight:800;color:var(--primary-dark);margin:.4rem 0 .5rem;
+  display:flex;justify-content:space-between;align-items:center}
+.sec-title span{font-size:.78rem;color:var(--text-muted);font-weight:700}
+
+/* ===== كروت الكلمات ===== */
+.wordgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.word-card{background:#fff;border-radius:var(--radius-md);padding:.7rem .6rem;box-shadow:var(--shadow);
+  display:flex;align-items:center;gap:.5rem;border:2px solid transparent;text-align:start}
+.word-card:active{transform:scale(.97)}
+.word-card .txt{flex:1;min-width:0}
+.word-card .w{font-size:1.35rem;font-weight:800;color:#0f172a;direction:ltr;text-align:start;line-height:1.2}
+.word-card .ar{font-size:.75rem;color:var(--text-muted);font-weight:600}
+.word-card .play{width:40px;height:40px;border-radius:50%;background:var(--primary-light);
+  display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex:none}
+.word-card.known{border-color:#bbf7d0;background:#f0fdf4}
+.word-card.known .w{color:#15803d}
+
+/* ===== شاشة التدريب ===== */
+.pbody{padding:1rem 0 0}
+.q-card{background:#fff;border-radius:var(--radius-lg);padding:1.1rem;box-shadow:var(--shadow);
+  text-align:center;margin-bottom:.9rem}
+.q-prompt{font-size:.9rem;font-weight:800;color:var(--text-muted);margin-bottom:.6rem}
+.big-word{font-size:clamp(2.6rem,15vw,4.2rem);font-weight:900;color:#0f172a;direction:ltr;
+  line-height:1.1;letter-spacing:.5px;word-break:break-word}
+.tap-word{cursor:pointer;user-select:none;display:inline-block}
+.play-big{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  background:var(--primary);color:#fff;border-radius:50px;padding:.7rem 1.4rem;font-size:1rem;
+  font-weight:800;box-shadow:0 6px 16px rgba(2,132,199,.3);margin-top:.6rem}
+.play-big:active{transform:scale(.96)}
+.play-big.slow{background:var(--accent-dark)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.opt{background:#fff;border:3px solid #e0f2fe;border-radius:var(--radius-md);padding:1rem .5rem;
+  font-size:1.5rem;font-weight:800;direction:ltr;box-shadow:var(--shadow);min-height:64px}
+.opt:active{transform:scale(.97)}
+.opt.correct{border-color:#22c55e;background:#f0fdf4;color:#15803d}
+.opt.wrong{border-color:#ef4444;background:#fef2f2;color:#b91c1c}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.2rem}
+.mark button{border-radius:var(--radius-md);padding:1rem .5rem;font-size:1.05rem;font-weight:800;
+  color:#fff;box-shadow:var(--shadow);min-height:62px}
+.btn-known{background:var(--secondary)}
+.btn-unknown{background:#f97316}
+.btn-grey{background:#94a3b8}
+.msg{font-size:1.15rem;font-weight:800;text-align:center;margin-top:.7rem;min-height:1.6rem}
+.msg.ok{color:#15803d}
+.msg.no{color:#b91c1c}
+.hint{font-size:.85rem;color:var(--text-muted);font-weight:700;text-align:center;margin-top:.5rem}
+.sentence{font-size:clamp(1.25rem,6vw,1.8rem);font-weight:700;direction:ltr;line-height:1.8;
+  color:#0f172a;text-align:center}
+.hl{background:var(--highlight-bg);color:var(--highlight-text);border-radius:8px;padding:0 .18em;
+  box-shadow:0 0 0 2px #fde68a inset}
+.spell-boxes{display:flex;gap:.3rem;justify-content:center;direction:ltr;flex-wrap:wrap;margin:.8rem 0}
+.sb{width:clamp(30px,9vw,44px);height:clamp(40px,12vw,56px);border-radius:10px;background:#f1f5f9;
+  border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;
+  font-size:1.35rem;font-weight:800;color:#0f172a;text-transform:lowercase}
+.sb.good{background:#dcfce7;border-color:#22c55e;color:#15803d}
+.sb.bad{background:#fee2e2;border-color:#ef4444;color:#b91c1c}
+.sb.gap{background:transparent;border:none;width:14px}
+.spell-input{width:100%;max-width:340px;direction:ltr;text-align:center;font-size:1.6rem;
+  font-weight:800;padding:.7rem;border-radius:var(--radius-md);border:3px solid var(--primary);
+  outline:none;font-family:inherit;letter-spacing:2px;text-transform:lowercase}
+.spell-input:focus{border-color:var(--secondary)}
+.mini-actions{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin-top:.7rem}
+.mini-actions button{background:#fff;border:2px solid #e0f2fe;border-radius:50px;
+  padding:.5rem 1rem;font-size:.85rem;font-weight:800;color:var(--primary-dark);box-shadow:var(--shadow)}
+
+/* ===== شاشة النتيجة ===== */
+.result{background:#fff;border-radius:var(--radius-lg);padding:1.4rem 1rem;box-shadow:var(--shadow);
+  text-align:center;margin-bottom:1rem}
+.result .stars{font-size:2rem;letter-spacing:.2rem}
+.result .score-big{font-size:2.6rem;font-weight:900;color:var(--primary-dark);line-height:1.1}
+.result .score-sub{font-size:.95rem;color:var(--text-muted);font-weight:700;margin-top:.2rem}
+.result .btns{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:1.1rem}
+.result .btns button{border-radius:var(--radius-md);padding:.95rem .5rem;font-weight:800;
+  font-size:1rem;color:#fff;background:var(--primary);box-shadow:var(--shadow)}
+.result .btns button.alt{background:var(--secondary)}
+
+/* ===== الفوتر ===== */
+footer{background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;text-align:center;
+  padding:1.5rem 1rem;margin-top:auto;border-top-left-radius:24px;border-top-right-radius:24px}
+footer .teacher-footer{color:#fde047;font-weight:800;font-size:.95rem;margin-bottom:.4rem}
+footer .footer-note{font-size:.8rem;color:#94a3b8}
+
+@media (min-width:620px){
+  .levels{grid-template-columns:repeat(3,1fr)}
+  .wordgrid{grid-template-columns:repeat(3,1fr)}
+  .modes{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div id="voiceBanner" class="banner hidden">
+  <button class="x" onclick="document.getElementById('voiceBanner').classList.add('hidden')">✕</button>
+  ⚠️ الجهاز ده مفيهوش صوت إنجليزي، فالنطق مش هيشتغل. نزّل حزمة اللغة الإنجليزية من إعدادات الموبايل: الإعدادات ← اللغة والإدخال ← تحويل النص لكلام ← نزّل English. باقي التطبيق شغال عادي.
+</div>
+
+<div id="home" class="screen active">
+  <header class="hero">
+    <div class="teacher-badge">إعداد: مستر يحيى أبوعَمّار | معلم أول أ لغة إنجليزي - سنتر المستقبل (أخميم)</div>
+    <h1>🌟 مغامرة الكلمات الشائعة</h1>
+    <p class="subtitle">315 كلمة من كلمات Sight Words (Dolch): اسمعها، اقراها، اكتبها، واعرف معناها بالعربي</p>
+  </header>
+  <div class="global-controls">
+    <div class="speed-toggle">
+      <span class="lbl">سرعة النطق:</span>
+      <button class="speed-btn active" id="speedNormal" onclick="setSpeed(false)">عادي</button>
+      <button class="speed-btn" id="speedSlow" onclick="setSpeed(true)">بطيء 🐢</button>
+    </div>
+    <button class="speed-btn" style="background:#fff;box-shadow:var(--shadow);border:2px solid #e0f2fe" onclick="speak('Hello! Let us learn sight words.')">🔊 تجربة الصوت</button>
+  </div>
+  <main class="wrap">
+    <div class="levels" id="levelsGrid"></div>
+    <div class="howto">
+      <h2>إزاي نستخدم التطبيق؟</h2>
+      <ol>
+        <li>اختار المرحلة: تمهيدي ← روضة ← أولى ← تانية ← تالتة ← الأسماء.</li>
+        <li>دوس على أي كلمة تسمعها، وتحتها معناها بالعربي.</li>
+        <li>اختار واحد من التدريبات الأربعة، والنتيجة بتتحفظ في تقدمك.</li>
+      </ol>
+    </div>
+  </main>
+</div>
+
+<div id="level" class="screen">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="ttl" id="levelTitle">—</div>
+    <div class="score" id="levelProg">0 / 0</div>
+  </div>
+  <main class="wrap">
+    <div class="modes" id="modesGrid"></div>
+    <div class="sec-title">كل كلمات المرحلة <span id="levelCount"></span></div>
+    <div class="wordgrid" id="wordGrid"></div>
+  </main>
+</div>
+
+<div id="practice" class="screen">
+  <div class="topbar">
+    <button class="back" onclick="backToLevel()">↩ رجوع</button>
+    <div class="ttl" id="modeTitle">—</div>
+    <div class="score" id="scoreChip">صح 0 • غلط 0</div>
+  </div>
+  <main class="wrap pbody" id="pbody"></main>
+</div>
+
+<footer>
+  <div class="teacher-footer">إعداد: مستر يحيى أبوعَمّار | معلم أول أ لغة إنجليزي - سنتر المستقبل (أخميم)</div>
+  <div class="footer-note">تطبيق تعليمي لطلاب المرحلة الابتدائية — الكلمات: Dolch Sight Words (315 كلمة)</div>
+</footer>
+<script>
+"use strict";
+var DATA = {"levels":[{"key":"pre","ar":"تمهيدي","en":"Pre-Primer","icon":"🐣","color":"#f59e0b","words":[["a","أداة نكرة: واحد / واحدة","I have a red ball."],["and","و (حرف عطف)","A cat and a dog play."],["away","بعيد","The bird flew away."],["big","كبير","The elephant is big."],["blue","أزرق","The sky is blue."],["can","يقدر / يستطيع","I can jump high."],["come","تعالى / يأتي","Come here, please."],["down","تحت / لتحت","The cat sat down."],["find","يجد","Can you find my book?"],["for","لـ / عشان","This gift is for you."],["funny","مضحك","The monkey is funny."],["go","يذهب","We go to school."],["help","يساعد","Please help me."],["here","هنا","Come here now."],["I","أنا","I like apples."],["in","في / جوه","The fish is in the water."],["is","يكون (هو / هي)","My bag is red."],["it","هو / هي (لغير العاقل)","It is a big cat."],["jump","يقفز","The frog can jump."],["little","صغير","I have a little cat."],["look","ينظر / بص","Look at the sky."],["make","يصنع / يعمل","I make a cake."],["me","لي / أنا (مفعول)","Give me the ball."],["my","ـي (ملكي)","This is my book."],["not","لا / مش","I am not sad."],["one","واحد","I have one apple."],["play","يلعب","Let us play a game."],["red","أحمر","The apple is red."],["run","يجري","I run to school."],["said","قال","My mother said yes."],["see","يرى","I see a bird."],["the","أداة تعريف (الـ)","The sun is hot."],["three","تلاتة","I have three pens."],["to","إلى","I go to school."],["two","اتنين","Two cats are here."],["up","فوق / لفوق","The balloon goes up."],["we","إحنا / نحن","We are happy."],["where","فين / أين","Where is my bag?"],["yellow","أصفر","The banana is yellow."],["you","أنت / أنتم","You are my friend."]]},{"key":"primer","ar":"روضة","en":"Primer","icon":"🐤","color":"#10b981","words":[["all","كل","All the children are here."],["am","أكون (أنا)","I am happy."],["are","تكون (هم / أنت)","They are my friends."],["at","عند / في","I am at home."],["ate","أكل (ماضي)","I ate an apple."],["be","يكون","Be kind to your friends."],["black","أسود","The cat is black."],["brown","بني","The bear is brown."],["but","لكن","I am small but strong."],["came","جاء (ماضي)","My friend came to play."],["did","فعل (ماضي)","Did you see my book?"],["do","يعمل / يفعل","I do my homework."],["eat","يأكل","We eat bread."],["four","أربعة","I have four pens."],["get","يحصل على / يجيب","Get your bag."],["good","جيد / طيب","You are a good boy."],["have","يملك / عنده","I have a bike."],["he","هو","He is my brother."],["into","لجوه / إلى داخل","The cat ran into the house."],["like","يحب / يعجبه","I like milk."],["must","لازم / يجب","You must wash your hands."],["new","جديد","I have a new bag."],["no","لا","No, thank you."],["now","الآن / دلوقتي","Come here now."],["on","على","The book is on the table."],["our","ـنا (ملكنا)","Our school is big."],["out","بره / خارج","The dog ran out."],["please","لو سمحت / من فضلك","Please sit down."],["pretty","جميل","She has a pretty dress."],["ran","جرى (ماضي)","The boy ran fast."],["ride","يركب","I ride my bike."],["saw","شاف (ماضي)","I saw a big bird."],["say","يقول","Say hello to your teacher."],["she","هي","She is my sister."],["so","جداً / عشان كده","I am so happy."],["soon","قريب / بعد شوية","The bus will come soon."],["that","داك / ذلك","That is my house."],["there","هناك / فيه","There is a cat here."],["they","هم","They are playing."],["this","ده / هذا","This is my pen."],["too","كمان / أيضاً","I want to come too."],["under","تحت","The cat is under the table."],["want","عايز / يريد","I want water."],["was","كان","It was a sunny day."],["well","كويس / جيداً","You did well today."],["went","راح (ماضي)","We went to the park."],["what","إيه / ماذا","What is your name?"],["white","أبيض","The rabbit is white."],["who","مين / مَن","Who is at the door?"],["will","سوف / حـ","I will help you."],["with","مع","I play with my friends."],["yes","أيوه / نعم","Yes, I can."]]},{"key":"g1","ar":"الصف الأول","en":"Grade 1","icon":"🥇","color":"#0284c7","words":[["after","بعد","We play after school."],["again","تاني / مرة أخرى","Please say it again."],["an","أداة نكرة (قبل حرف متحرك)","I saw an elephant."],["any","أي","Do you have any pens?"],["as","زى / مثل","She is as tall as me."],["ask","يسأل","Ask your teacher."],["by","جنب / بواسطة","I sit by the window."],["could","يقدر (بأدب / ماضي)","Could you help me?"],["every","كل","I read every day."],["fly","يطير","Birds can fly."],["from","من","I am from Egypt."],["give","يعطي / يدّي","Give me the book."],["going","رايح / ذاهب","I am going to school."],["had","كان عنده (ماضي)","I had a good day."],["has","عنده / لديه","She has a red bag."],["her","ـها / ليها","This is her book."],["him","له (مفعول)","I saw him at school."],["his","ـه (ملكه)","His name is Ali."],["how","إزاي / كيف","How are you?"],["just","لسه / فقط","I just ate lunch."],["know","يعرف","I know this word."],["let","خلّي / يسمح","Let me help you."],["live","يعيش / يسكن","I live in Egypt."],["may","ممكن / يُسمح","May I come in?"],["of","من (ملكية)","A cup of milk."],["old","قديم / كبير في السن","My grandfather is old."],["once","مرة واحدة","I go to the park once a week."],["open","يفتح / مفتوح","Open the door, please."],["over","فوق / من فوق","The ball went over the wall."],["put","يحط / يضع","Put the book here."],["round","مدوّر / مستدير","The ball is round."],["some","شوية / بعض","I have some apples."],["stop","يقف / يوقف","Stop at the red light."],["take","ياخد / يأخذ","Take your bag."],["thank","يشكر","Thank you very much."],["them","هم (مفعول)","I see them every day."],["then","بعدين / ثم","Wash your hands, then eat."],["think","يفكر / يعتقد","I think it is good."],["walk","يمشي","I walk to school."],["were","كانوا","We were at home."],["when","امتى / عندما","When is your birthday?"]]},{"key":"g2","ar":"الصف الثاني","en":"Grade 2","icon":"🥈","color":"#8b5cf6","words":[["always","دايماً","I always drink milk."],["around","حول / حوالي","We sat around the table."],["because","لأن / عشان","I am happy because I won."],["been","كان (been)","I have been to Cairo."],["before","قبل","Wash your hands before you eat."],["best","الأحسن / الأفضل","This is my best friend."],["both","الاتنين / كلاهما","Both boys are here."],["buy","يشتري","I want to buy a toy."],["call","ينادي / يتصل","Call your mother, please."],["cold","بارد","The water is cold."],["does","يعمل (هو / هي)","Does she like milk?"],["don't","لا (اختصار do not)","I don't like the rain."],["fast","سريع","The horse is fast."],["first","الأول","This is my first day."],["five","خمسة","I have five fingers."],["found","لقى (ماضي)","I found my pen."],["gave","إدّى (ماضي)","My father gave me a book."],["goes","يروح (هو / هي)","She goes to school."],["green","أخضر","The leaves are green."],["its","ـه (لغير العاقل)","The cat licks its paw."],["made","عمل (ماضي)","I made a cake."],["many","كتير / كثير","I have many books."],["off","يقفل / بعيد عن","Please turn off the light."],["or","أو","Do you want milk or juice?"],["pull","يشد / يسحب","Pull the door."],["read","يقرأ","I read a book every night."],["right","صح / يمين","That is the right answer."],["sing","يغني","We sing a song."],["sit","يقعد / يجلس","Please sit down."],["sleep","ينام","I sleep at night."],["tell","يحكي / يخبر","Tell me a story."],["their","ـهم (ملكهم)","This is their house."],["these","دول / هؤلاء","These are my books."],["those","دولاك / أولئك","Those are big trees."],["upon","على / فوق","Once upon a time there was a king."],["us","إحنا (مفعول)","Come with us."],["use","يستخدم","I use a pencil."],["very","جداً / قوي","It is very hot today."],["wash","يغسل","Wash your hands."],["which","أنهي / أي","Which book do you want?"],["why","ليه / لماذا","Why are you sad?"],["wish","يتمنى","I wish you good luck."],["work","يعمل / شغل","My father goes to work."],["would","سوف (بأدب / شرط)","Would you like some water?"],["write","يكتب","I write my name."],["your","ـك (ملكك)","This is your bag."]]},{"key":"g3","ar":"الصف الثالث","en":"Grade 3","icon":"🥉","color":"#ef4444","words":[["about","عن / حول","I read a book about animals."],["better","أحسن / أفضل","I feel better today."],["bring","يجيب / يحضر","Bring your book tomorrow."],["carry","يشيل / يحمل","I carry my bag."],["clean","نظيف / ينظف","My room is clean."],["cut","يقطع","Cut the paper with scissors."],["done","خلص / انتهى","I am done with my homework."],["draw","يرسم","I draw a cat."],["drink","يشرب","I drink water."],["eight","تمانية","There are eight balls."],["fall","يقع / الخريف","The leaves fall in autumn."],["far","بعيد","The school is far."],["full","مليان / ممتلئ","The glass is full."],["got","جاب / حصل على (ماضي)","I got a new pen."],["grow","ينمو / يكبر","Plants grow in the sun."],["hold","يمسك","Hold my hand."],["hot","سخن / ساخن","The tea is hot."],["hurt","يوجع / يجرح","I hurt my leg."],["if","لو / إذا","If it rains, we stay home."],["keep","يحفظ / يفضل","Keep your room clean."],["kind","طيب / نوع","She is a kind girl."],["laugh","يضحك","The joke made us laugh."],["light","نور / خفيف","Turn on the light."],["long","طويل","The snake is long."],["much","كتير / كثير","I like it very much."],["myself","نفسي","I can dress myself."],["never","عمره ما / أبداً","I never give up."],["only","بس / فقط","I have only one pen."],["own","ملك / خاص بـ","I clean my own room."],["pick","يختار / يقطف","Pick a colour."],["seven","سبعة","There are seven days in a week."],["shall","نعمل إيه رأيك / سوف","Shall we go now?"],["show","يعرض / يورّي","Show me your book."],["six","ستة","I have six pens."],["small","صغير","The ant is small."],["start","يبدأ","Start the game."],["ten","عشرة","I have ten fingers."],["today","النهاردة / اليوم","Today is Monday."],["together","مع بعض / معاً","We play together."],["try","يحاول / جرّب","Try again."],["warm","دافي / دافئ","The jacket is warm."]]},{"key":"nouns","ar":"الأسماء","en":"Nouns","icon":"🧸","color":"#ec4899","words":[["apple","تفاحة","I eat an apple every day."],["baby","طفل / بيبي","The baby is sleeping."],["back","ظهر / ورا","My back hurts."],["ball","كرة","Throw the ball to me."],["bear","دب","The bear is big and brown."],["bed","سرير","I go to bed at night."],["bell","جرس","The bell rings at school."],["bird","طائر / عصفورة","A bird is in the tree."],["birthday","عيد ميلاد","Today is my birthday."],["boat","قارب / مركب","The boat is on the water."],["box","صندوق / علبة","The toys are in the box."],["boy","ولد","The boy is playing."],["bread","عيش / خبز","I eat bread for breakfast."],["brother","أخ","My brother is tall."],["cake","كيكة / تورتة","The cake is sweet."],["car","عربية / سيارة","The car is red."],["cat","قطة","The cat drinks milk."],["chair","كرسي","Sit on the chair."],["chicken","فرخة / دجاجة","The chicken is on the farm."],["children","أطفال","The children are playing."],["Christmas","الكريسماس / عيد الميلاد","We get gifts at Christmas."],["coat","بالطو / معطف","Put on your coat."],["corn","درة / ذرة","I like corn."],["cow","بقرة","The cow gives milk."],["day","يوم","It is a sunny day."],["dog","كلب","My dog is friendly."],["doll","عروسة (لعبة)","The girl has a doll."],["door","باب","Close the door."],["duck","بطة","The duck swims."],["egg","بيضة","I eat an egg."],["eye","عين","My eye is brown."],["farm","مزرعة","The farm has many animals."],["farmer","فلاح / مزارع","The farmer works hard."],["father","أب / بابا","My father is a teacher."],["feet","أقدام / رجلين","My feet are cold."],["fire","نار","The fire is hot."],["fish","سمكة","The fish swims in the water."],["floor","أرضية / دور","The ball is on the floor."],["flower","زهرة","The flower is red."],["game","لعبة","Let us play a game."],["garden","جنينة / حديقة","We play in the garden."],["girl","بنت","The girl is singing."],["goodbye","وداعاً / سلام","Goodbye, see you tomorrow."],["grass","نجيلة","The grass is green."],["ground","أرض","The bag is on the ground."],["hand","إيد / يد","Raise your hand."],["head","راس / رأس","Put the hat on your head."],["hill","تل","The house is on the hill."],["home","بيت","I go home after school."],["horse","حصان","The horse runs fast."],["house","منزل","My house is big."],["kitty","قطة صغيرة / قطقوطة","The kitty is small and soft."],["leg","رجل / ساق","My leg is strong."],["letter","حرف / خطاب","I write a letter to my friend."],["man","راجل / رجل","The man is my father."],["men","رجالة / رجال","Two men are working."],["milk","لبن","I drink milk."],["money","فلوس","I have some money."],["morning","صباح","I wake up in the morning."],["mother","أم / ماما","My mother cooks food."],["name","اسم","My name is Ali."],["nest","عش","The bird has a nest."],["night","ليل","The moon shines at night."],["paper","ورق","I write on the paper."],["party","حفلة","We have a party today."],["picture","صورة","Look at the picture."],["pig","خنزير","The pig is pink."],["rabbit","أرنب","The rabbit can jump."],["rain","مطر","The rain is falling."],["ring","خاتم","She has a gold ring."],["robin","طائر أبو الحناء","The robin is a small bird."],["Santa Claus","بابا نويل","Santa Claus brings gifts."],["school","مدرسة","I go to school."],["seed","بذرة","Plant the seed in the ground."],["sheep","خروف","The sheep is white."],["shoe","جزمة / حذاء","My shoe is new."],["sister","أخت","My sister is five."],["snow","تلج / ثلج","The snow is white."],["song","أغنية","We sing a song."],["squirrel","سنجاب","The squirrel eats nuts."],["stick","عصاية","The dog has a stick."],["street","شارع","The street is long."],["sun","شمس","The sun is hot."],["table","ترابيزة / طاولة","The book is on the table."],["thing","حاجة / شيء","This is a nice thing."],["time","وقت","What time is it?"],["top","قمة / فوق","The ball is on top."],["toy","لعبة (للأطفال)","I have a new toy."],["tree","شجرة","The tree is tall."],["watch","ساعة يد","My watch tells the time."],["water","مية / ماء","I drink water."],["way","طريق","This is the way to school."],["wind","رياح / هوا","The wind is strong."],["window","شباك","Open the window."],["wood","خشب","The table is made of wood."]]}]};
+var LS_KNOWN = 'sw_known_v1', LS_BEST = 'sw_best_v1';
+var known = {}, best = {};
+try { known = JSON.parse(localStorage.getItem(LS_KNOWN) || '{}') || {}; } catch(e){ known = {}; }
+try { best = JSON.parse(localStorage.getItem(LS_BEST) || '{}') || {}; } catch(e){ best = {}; }
+
+var LEVELS = DATA.levels, byKey = {};
+LEVELS.forEach(function(l){
+  l.words = l.words.map(function(a){ return {w:a[0], ar:a[1], s:a[2]}; });
+  byKey[l.key] = l;
+});
+var MODES = [
+  {id:'listen', ico:'👂', ar:'اسمع واختار', sub:'اسمع الكلمة واختارها'},
+  {id:'read',   ico:'⚡', ar:'اقرأ بسرعة', sub:'اقراها وقول عرفتها'},
+  {id:'spell',  ico:'✍️', ar:'اكتب الكلمة', sub:'اسمع واكتب حرف حرف'},
+  {id:'sent',   ico:'📖', ar:'اقرأ الجملة', sub:'الكلمة جوه جملة'}
+];
+var slowMode = false;
+var cur = {level:null, mode:null, queue:[], idx:0, right:0, wrong:0, tries:0, answered:false, missed:false};
+
+/* ================= الصوت ================= */
+var voices = [], enVoice = null;
+function pickVoice(){
+  if (!('speechSynthesis' in window)) { document.getElementById('voiceBanner').classList.remove('hidden'); return; }
+  voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return;
+  var prefer = [/Google UK English Female/i, /Google UK English Male/i, /Daniel/i, /Serena/i, /Kate/i, /Arthur/i];
+  var v = null;
+  for (var i = 0; i < prefer.length && !v; i++){
+    v = voices.filter(function(x){ return (x.lang||'').toLowerCase().indexOf('en') === 0 && prefer[i].test(x.name); })[0] || null;
+  }
+  if (!v) v = voices.filter(function(x){ return (x.lang||'').toLowerCase().indexOf('en-gb') === 0; })[0] || null;
+  if (!v) v = voices.filter(function(x){ return (x.lang||'').toLowerCase().indexOf('en') === 0; })[0] || null;
+  enVoice = v || null;
+  document.getElementById('voiceBanner').classList.toggle('hidden', !!enVoice);
+}
+if ('speechSynthesis' in window){
+  pickVoice();
+  window.speechSynthesis.onvoiceschanged = pickVoice;
+  setTimeout(pickVoice, 600);
+  setTimeout(pickVoice, 1800);
+}
+function speak(text, forceSlow){
+  if (!('speechSynthesis' in window)) { document.getElementById('voiceBanner').classList.remove('hidden'); return; }
+  try { window.speechSynthesis.cancel(); } catch(e){}
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = enVoice ? enVoice.lang : 'en-GB';
+  if (enVoice) u.voice = enVoice;
+  u.rate = (forceSlow === true || slowMode) ? 0.55 : 0.9;
+  u.pitch = 1; u.volume = 1;
+  setTimeout(function(){ try { window.speechSynthesis.speak(u); } catch(e){} }, 90);
+}
+function setSpeed(slow){
+  slowMode = !!slow;
+  document.getElementById('speedNormal').classList.toggle('active', !slowMode);
+  document.getElementById('speedSlow').classList.toggle('active', slowMode);
+}
+
+/* ================= أدوات ================= */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function show(id){
+  var ss = document.querySelectorAll('.screen');
+  for (var i = 0; i < ss.length; i++) ss[i].classList.toggle('active', ss[i].id === id);
+  window.scrollTo(0, 0);
+}
+function saveKnown(){ try { localStorage.setItem(LS_KNOWN, JSON.stringify(known)); } catch(e){} }
+function saveBest(){ try { localStorage.setItem(LS_BEST, JSON.stringify(best)); } catch(e){} }
+function updateChip(){ document.getElementById('scoreChip').textContent = 'صح ' + cur.right + ' • غلط ' + cur.wrong; }
+function playCur(){ var q = cur.queue[cur.idx]; if (q) speak(q.w); }
+function playCurSlow(){ var q = cur.queue[cur.idx]; if (q) speak(q.w, true); }
+function playSentence(){ var q = cur.queue[cur.idx]; if (q) speak(q.s); }
+
+/* ================= الرئيسية ================= */
+function renderHome(){
+  var grid = document.getElementById('levelsGrid');
+  grid.innerHTML = LEVELS.map(function(l){
+    var kn = (known[l.key] || []).length;
+    var pct = l.words.length ? Math.round(kn / l.words.length * 100) : 0;
+    return '<button class="level-card" onclick="openLevel(\'' + l.key + '\')">' +
+      '<span class="emoji">' + l.icon + '</span>' +
+      '<span class="lv-ar">' + l.ar + '</span>' +
+      '<span class="lv-en ltr">' + l.en + '</span>' +
+      '<span class="lv-count" style="background:' + l.color + '">' + l.words.length + ' كلمة</span>' +
+      '<span class="lv-prog">عرفت ' + kn + ' من ' + l.words.length + '</span>' +
+      '<span class="bar"><i style="width:' + pct + '%"></i></span>' +
+      '</button>';
+  }).join('');
+}
+function goHome(){ renderHome(); show('home'); }
+
+/* ================= المرحلة ================= */
+function openLevel(key){
+  cur.level = key; cur.mode = null;
+  var l = byKey[key];
+  document.getElementById('levelTitle').innerHTML = l.icon + ' ' + l.ar + '<small class="ltr">' + l.en + '</small>';
+  var kn = (known[key] || []).length;
+  document.getElementById('levelProg').textContent = 'عرفت ' + kn + ' / ' + l.words.length;
+  document.getElementById('modesGrid').innerHTML = MODES.map(function(m){
+    var b = (best[key] || {})[m.id];
+    var s = (b !== undefined && b !== null) ? ('أحسن نتيجة: ' + b + '%') : m.sub;
+    return '<button class="mode-btn" onclick="startMode(\'' + m.id + '\')"><span class="ico">' + m.ico + '</span>' + m.ar + '<small>' + s + '</small></button>';
+  }).join('');
+  document.getElementById('levelCount').textContent = l.words.length + ' كلمة';
+  var knSet = known[key] || [];
+  document.getElementById('wordGrid').innerHTML = l.words.map(function(w, i){
+    var isK = knSet.indexOf(w.w) !== -1;
+    return '<div class="word-card' + (isK ? ' known' : '') + '" onclick="speakWord(' + i + ', this)">' +
+      '<div class="txt"><div class="w">' + esc(w.w) + '</div><div class="ar">' + esc(w.ar) + '</div></div>' +
+      '<div class="play">🔊</div></div>';
+  }).join('');
+  show('level');
+}
+function speakWord(i, el){
+  var w = byKey[cur.level].words[i];
+  speak(w.w);
+  if (el){ el.style.borderColor = '#0284c7'; setTimeout(function(){ el.style.borderColor = ''; }, 450); }
+}
+function backToLevel(){ if (cur.level) openLevel(cur.level); else goHome(); }
+
+/* ================= التدريب ================= */
+function startMode(mode){
+  cur.mode = mode;
+  cur.queue = shuffle(byKey[cur.level].words.slice());
+  if (mode === 'read'){
+    var kn = known[cur.level] || [];
+    cur.queue.sort(function(a, b){
+      var ka = kn.indexOf(a.w) !== -1, kb = kn.indexOf(b.w) !== -1;
+      return ka === kb ? 0 : (ka ? 1 : -1);
+    });
+  }
+  cur.idx = 0; cur.right = 0; cur.wrong = 0;
+  var m = MODES.filter(function(x){ return x.id === mode; })[0];
+  document.getElementById('modeTitle').innerHTML = m.ico + ' ' + m.ar + '<small>' + byKey[cur.level].ar + '</small>';
+  updateChip();
+  show('practice');
+  nextQ();
+}
+function nextQ(){
+  if (cur.idx >= cur.queue.length){ endSession(); return; }
+  cur.tries = 0; cur.answered = false; cur.missed = false;
+  var q = cur.queue[cur.idx];
+  if (cur.mode === 'listen') renderListen(q);
+  else if (cur.mode === 'read') renderRead(q);
+  else if (cur.mode === 'spell') renderSpell(q);
+  else renderSent(q);
+  window.scrollTo(0, 0);
+}
+
+function renderListen(q){
+  var pool = byKey[cur.level].words.filter(function(x){ return x.w !== q.w; });
+  var opts = shuffle(pool.slice()).slice(0, 3).concat([q]);
+  shuffle(opts);
+  document.getElementById('pbody').innerHTML =
+    '<div class="q-card">' +
+      '<div class="q-prompt">اسمع الكلمة كويس واختارها 👇</div>' +
+      '<button class="play-big" onclick="playCur()">🔊 اسمع تاني</button>' +
+      '<div class="hint" style="margin-top:.5rem">كلمة ' + (cur.idx + 1) + ' من ' + cur.queue.length + '</div>' +
+    '</div>' +
+    '<div class="opts">' + opts.map(function(o){
+      return '<button class="opt ltr" data-w="' + esc(o.w) + '" onclick="answerListen(this)">' + esc(o.w) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="msg" id="msg"></div>';
+  speak(q.w);
+}
+function answerListen(btn){
+  if (cur.answered) return;
+  var q = cur.queue[cur.idx];
+  if (btn.getAttribute('data-w') === q.w){
+    cur.answered = true; cur.right++; updateChip();
+    btn.classList.add('correct');
+    var m = document.getElementById('msg');
+    m.className = 'msg ok'; m.textContent = 'صح ✅ ' + q.w;
+    speak(q.w);
+    cur.idx++;
+    setTimeout(nextQ, 1100);
+  } else {
+    if (!cur.missed){ cur.missed = true; cur.wrong++; updateChip(); }
+    btn.classList.add('wrong'); btn.disabled = true;
+    var m2 = document.getElementById('msg');
+    m2.className = 'msg no'; m2.textContent = 'مش هي… جرّب تاني 🤔';
+  }
+}
+
+function renderRead(q){
+  var kn = (known[cur.level] || []).length;
+  document.getElementById('pbody').innerHTML =
+    '<div class="q-card">' +
+      '<div class="q-prompt">اقرا الكلمة بصوت عالي، ودوس عليها تسمعها</div>' +
+      '<div class="big-word tap-word" onclick="playCur()">' + esc(q.w) + '</div>' +
+      '<div class="hint" style="margin-top:.5rem">' + esc(q.ar) + '</div>' +
+      '<button class="play-big" onclick="playCur()">🔊 اسمع الكلمة</button>' +
+    '</div>' +
+    '<div class="mark">' +
+      '<button class="btn-known" onclick="markRead(true)">عرفتها ✅</button>' +
+      '<button class="btn-unknown" onclick="markRead(false)">مش عارفها ❌</button>' +
+    '</div>' +
+    '<div class="hint" style="margin-top:.8rem">كلمة ' + (cur.idx + 1) + ' من ' + cur.queue.length + ' — عرفت ' + kn + ' من ' + byKey[cur.level].words.length + '</div>' +
+    '<div class="msg" id="msg"></div>';
+}
+function markRead(ok){
+  if (cur.answered) return;
+  cur.answered = true;
+  var q = cur.queue[cur.idx];
+  var arr = known[cur.level] || (known[cur.level] = []);
+  if (ok){
+    cur.right++;
+    if (arr.indexOf(q.w) === -1) arr.push(q.w);
+  } else {
+    cur.wrong++;
+    var i = arr.indexOf(q.w);
+    if (i !== -1) arr.splice(i, 1);
+  }
+  saveKnown(); updateChip();
+  var m = document.getElementById('msg');
+  if (m){ m.className = 'msg ' + (ok ? 'ok' : 'no'); m.textContent = ok ? 'برافو 🌟' : 'معلش، هتشوفها تاني 💪'; }
+  cur.idx++;
+  setTimeout(nextQ, 420);
+}
+
+function renderSpell(q){
+  document.getElementById('pbody').innerHTML =
+    '<div class="q-card">' +
+      '<div class="q-prompt">اسمع الكلمة واكتبها</div>' +
+      '<button class="play-big" onclick="playCur()">🔊 اسمع الكلمة</button>' +
+      '<div class="hint" id="hint" style="margin-top:.6rem">كلمة ' + (cur.idx + 1) + ' من ' + cur.queue.length + '</div>' +
+    '</div>' +
+    '<div class="spell-boxes" id="boxes"></div>' +
+    '<div style="text-align:center"><input class="spell-input" id="spellInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="اكتب هنا"></div>' +
+    '<div class="mini-actions">' +
+      '<button onclick="revealMeaning()">👀 شوف المعنى</button>' +
+      '<button onclick="checkSpell()">✅ تحقق</button>' +
+    '</div>' +
+    '<div class="msg" id="msg"></div>';
+  var inp = document.getElementById('spellInput');
+  inp.addEventListener('input', function(){ paintBoxes(inp.value); });
+  inp.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); checkSpell(); } });
+  paintBoxes('');
+  speak(q.w);
+}
+function paintBoxes(val){
+  var q = cur.queue[cur.idx];
+  if (!q) return;
+  var target = q.w.replace(/ /g, '').toLowerCase();
+  var typed = String(val).replace(/ /g, '').toLowerCase();
+  var html = '';
+  for (var i = 0; i < target.length; i++){
+    var c = typed[i];
+    var cls = 'sb';
+    if (c !== undefined) cls += (c === target[i]) ? ' good' : ' bad';
+    html += '<span class="' + cls + '">' + (c !== undefined ? esc(c) : '') + '</span>';
+  }
+  var box = document.getElementById('boxes');
+  if (box) box.innerHTML = html;
+}
+function revealMeaning(){
+  var q = cur.queue[cur.idx];
+  var h = document.getElementById('hint');
+  if (h && q) h.textContent = 'المعنى: ' + q.ar;
+}
+function checkSpell(){
+  if (cur.answered) return;
+  var q = cur.queue[cur.idx];
+  var el = document.getElementById('spellInput');
+  var val = (el.value || '').replace(/\s+/g, '').toLowerCase();
+  var target = q.w.replace(/ /g, '').toLowerCase();
+  var m = document.getElementById('msg');
+  if (!val) return;
+  if (val === target){
+    cur.answered = true; cur.right++; updateChip();
+    m.className = 'msg ok'; m.textContent = 'صح ✅ ' + q.w;
+    speak(q.w);
+    cur.idx++;
+    setTimeout(nextQ, 1200);
+  } else {
+    cur.tries++;
+    if (cur.tries === 1){ cur.wrong++; updateChip(); }
+    m.className = 'msg no';
+    if (cur.tries < 2){
+      m.textContent = 'قريب… شوف الحروف الحمرا وجرّب تاني';
+    } else {
+      cur.answered = true;
+      m.textContent = 'الكلمة الصح: ' + q.w;
+      speak(q.w);
+      cur.idx++;
+      setTimeout(nextQ, 1600);
+    }
+  }
+}
+
+function highlight(sent, word){
+  var safe = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  var re = new RegExp('\\b(' + safe + ')\\b', 'i');
+  var m = sent.match(re);
+  if (!m) return esc(sent);
+  var i = m.index;
+  return esc(sent.slice(0, i)) + '<span class="hl">' + esc(sent.slice(i, i + m[0].length)) + '</span>' + esc(sent.slice(i + m[0].length));
+}
+function renderSent(q){
+  document.getElementById('pbody').innerHTML =
+    '<div class="q-card">' +
+      '<div class="q-prompt">اقرا الجملة، ودوس على الكلمة الصفرا تسمعها</div>' +
+      '<div class="sentence">' + highlight(q.s, q.w) + '</div>' +
+      '<div style="margin-top:.9rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap">' +
+        '<button class="play-big" id="btnSent">🔊 اسمع الجملة</button>' +
+        '<button class="play-big slow" id="btnWordSlow">🐢 الكلمة ببطء</button>' +
+      '</div>' +
+      '<div class="hint" style="margin-top:.5rem">' + esc(q.ar) + '</div>' +
+    '</div>' +
+    '<div class="mark">' +
+      '<button class="btn-known" onclick="markRead(true)">عرفتها ✅</button>' +
+      '<button class="btn-unknown" onclick="markRead(false)">مش عارفها ❌</button>' +
+    '</div>' +
+    '<div class="hint" style="margin-top:.8rem">جملة ' + (cur.idx + 1) + ' من ' + cur.queue.length + '</div>' +
+    '<div class="msg" id="msg"></div>';
+  document.getElementById('btnSent').onclick = playSentence;
+  document.getElementById('btnWordSlow').onclick = playCurSlow;
+  var hl = document.querySelector('#pbody .hl');
+  if (hl) hl.addEventListener('click', playCur);
+  speak(q.s);
+}
+
+function endSession(){
+  var total = cur.queue.length;
+  var pct = total ? Math.round(cur.right / total * 100) : 0;
+  var b = best[cur.level] || (best[cur.level] = {});
+  if (b[cur.mode] === undefined || pct > b[cur.mode]) b[cur.mode] = pct;
+  saveBest();
+  var stars = pct >= 90 ? '⭐⭐⭐' : pct >= 70 ? '⭐⭐' : pct >= 40 ? '⭐' : '💪';
+  var line = pct >= 90 ? 'ممتاز! مستر يحيى فخور بيك 💪' : pct >= 70 ? 'كويس جداً، كمل كده 👏' : 'محاولة كويسة، جرّب تاني 💡';
+  var modeId = cur.mode;
+  document.getElementById('modeTitle').innerHTML = 'النتيجة 🎉';
+  document.getElementById('pbody').innerHTML =
+    '<div class="result">' +
+      '<div class="stars">' + stars + '</div>' +
+      '<div class="score-big">' + pct + '%</div>' +
+      '<div class="score-sub">صح ' + cur.right + ' • غلط ' + cur.wrong + ' — من ' + total + ' كلمة</div>' +
+      '<div class="score-sub" style="margin-top:.5rem">' + line + '</div>' +
+      '<div class="btns">' +
+        '<button class="alt" onclick="startMode(\'' + modeId + '\')">🔄 تاني</button>' +
+        '<button onclick="backToLevel()">↩ رجوع للمرحلة</button>' +
+      '</div>' +
+    '</div>';
+  window.scrollTo(0, 0);
+}
+
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
+}
+renderHome();
+</script>
+</body>
+</html>
